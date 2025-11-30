@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Cliente {
+  id           String     @id @default(cuid())
+  nome         String
+  nomeSocial   String?
+  dataNascimento DateTime
+  dataCadastro DateTime  @default(now())
+  enderecoId   String? @unique
+  endereco     Endereco? @relation(fields: [enderecoId], references: [id])
+  documentos   Documento[]
+  telefones    Telefone[]
+  hospedagens  Hospedagem[]
+  dependentes  Dependente[]
+}
+
+model Dependente {
+  id            String   @id @default(cuid())
+  nome          String
+  nomeSocial    String?
+  dataNascimento DateTime
+  dataCadastro  DateTime @default(now())
+  endereco      String?
+  telefones     String?
+  documentos    String?
+  titularId     String
+  titular       Cliente  @relation(fields: [titularId], references: [id])
+}
+
+model Documento {
+  id          String   @id @default(cuid())
+  numero      String
+  tipo        String
+  dataExpedicao DateTime @default(now())
+  clienteId   String
+  cliente     Cliente  @relation(fields: [clienteId], references: [id])
+}
+
+model Telefone {
+  id       String @id @default(cuid())
+  ddd      String
+  numero   String
+  clienteId String
+  cliente  Cliente @relation(fields: [clienteId], references: [id])
+}
+
+model Endereco {
+  id         String @id @default(cuid())
+  rua        String
+  bairro     String
+  cidade     String
+  estado     String
+  pais       String
+  codigoPostal String
+  cliente    Cliente?
+}
+
+model Acomodacao {
+  id          String @id @default(cuid())
+  nome        String
+  camaSolteiro Int
+  camaCasal   Int
+  suite       Int
+  climatizacao Boolean
+  garagem     Int
+  hospedagens Hospedagem[]
+}
+
+model Hospedagem {
+  id           String   @id @default(cuid())
+  clienteId    String
+  acomodacaoId String
+  entrada      DateTime @default(now())
+  saida        DateTime?
+  ativa         Boolean @default(true)
+  cliente      Cliente  @relation(fields: [clienteId], references: [id])
+  acomodacao   Acomodacao @relation(fields: [acomodacaoId], references: [id])
+}
